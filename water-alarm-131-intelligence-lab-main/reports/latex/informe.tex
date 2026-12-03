@@ -1,0 +1,1301 @@
+﻿\documentclass[11pt,a4paper]{article}
+
+% ==========================================================
+% PAQUETES
+% ==========================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{caption}
+
+\geometry{
+    top=2.5cm,
+    bottom=2.5cm,
+    left=2.5cm,
+    right=2.5cm
+}
+
+\definecolor{navy}{HTML}{12304A}
+\definecolor{waterblue}{HTML}{1677B8}
+\definecolor{softgray}{HTML}{F1F5F9}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=navy,
+    urlcolor=waterblue,
+    citecolor=waterblue,
+    pdftitle={Water Alarm 131 Intelligence Lab},
+    pdfauthor={Brigith Suarez y Hector Roman}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\headheight}{15pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Water Alarm 131 Intelligence Lab}
+\fancyhead[R]{\small Aprendizaje de Maquina}
+\fancyfoot[C]{\thepage}
+
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\figura}[3]{
+    \begin{figure}[H]
+        \centering
+        \IfFileExists{../../outputs/figures/#1}{
+            \includegraphics[width=0.88\textwidth]
+            {../../outputs/figures/#1}
+        }{
+            \fbox{\parbox{0.8\textwidth}{
+                Figura pendiente: \texttt{\detokenize{#1}}
+            }}
+        }
+        \caption{#2}
+        \label{#3}
+    \end{figure}
+}
+
+\begin{document}
+
+% ==========================================================
+% PORTADA
+% ==========================================================
+
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+
+\vspace*{1.5cm}
+
+{\Large\textcolor{navy}{
+MAESTRIA EN CIENCIA DE DATOS
+}\par}
+
+\vspace{0.4cm}
+
+{\large Aprendizaje de Maquina\par}
+
+\vspace{1.5cm}
+
+\textcolor{waterblue}{\rule{\textwidth}{2pt}}
+
+\vspace{0.8cm}
+
+{\Huge\bfseries\textcolor{navy}{
+Water Alarm 131
+}\par}
+
+\vspace{0.3cm}
+
+{\LARGE\bfseries\textcolor{waterblue}{
+Intelligence Lab
+}\par}
+
+\vspace{0.8cm}
+
+{\Large
+Prediccion de alarmas en contadores de agua mediante
+modelos matematicos y aprendizaje automatico
+\par}
+
+\vspace{0.8cm}
+
+\textcolor{waterblue}{\rule{\textwidth}{2pt}}
+
+\vspace{1.5cm}
+
+{\large\bfseries Integrantes\par}
+
+\vspace{0.5cm}
+
+{\Large Brigith Suarez\par}
+
+\vspace{0.3cm}
+
+{\Large H\'ector Rom\'an\par}
+
+\vfill
+
+{\large Informe tecnico-cientifico\par}
+
+\vspace{0.4cm}
+
+{\large Ecuador, diciembre de 2026\par}
+
+\vspace{0.6cm}
+
+{\large\bfseries Repositorio GitHub\par}
+
+\vspace{0.3cm}
+
+\href{https://github.com/alexroma1126-design/water-alarm-131-intelligence-lab}
+{\textcolor{waterblue}{Water Alarm 131 Intelligence Lab}}
+
+\par
+{\small Version cientifica v1.0.0\par}
+
+\end{titlepage}
+
+% ==========================================================
+% RESUMEN
+% ==========================================================
+
+\section*{Resumen}
+\addcontentsline{toc}{section}{Resumen}
+
+El presente trabajo desarrolla un sistema de analisis y
+prediccion de la alarma 131 en contadores de agua mediante
+herramientas de ciencia de datos, estadistica aplicada,
+modelizacion matematica y aprendizaje automatico.
+
+El conjunto de datos original contiene 798\,864 registros
+horarios correspondientes a 98 contadores distribuidos
+en cuatro zonas geograficas, durante el periodo comprendido
+entre el 23 de enero y el 31 de diciembre de 2025.
+
+Mediante un proceso de consolidacion temporal se obtuvieron
+33\,286 observaciones contador-dia, de las cuales 2\,571
+presentaron el codigo de alarma 131. El analisis temporal
+permitio identificar 63 episodios observados y 63 transiciones
+de aparicion de una nueva alarma.
+
+La investigacion identifico una fuerte asociacion entre
+la aparicion de la alarma y periodos prolongados de consumo
+nulo, particularmente alrededor de los 30 dias consecutivos.
+
+Se desarrollo una regla matematica basada en un umbral de
+29 dias de inactividad, junto con modelos de regresion
+logistica, arboles de decision, Random Forest y Gradient
+Boosting.
+
+El modelo principal alcanzo un F1-Score de 0.9600 en
+validacion y 1.0000 en el conjunto de prueba retrospectivo,
+anticipando correctamente las 12 nuevas alarmas observadas
+sin producir falsas alertas.
+
+Los resultados favorecen la parsimonia matematica y la
+interpretabilidad frente al incremento de complejidad
+computacional en este conjunto de datos.
+
+Finalmente, se desarrollo una aplicacion interactiva en
+Streamlit para visualizar los resultados, explorar los
+contadores y simular advertencias preventivas.
+
+\textbf{Palabras clave:} aprendizaje automatico, series
+temporales, deteccion de alarmas, eventos raros, consumo
+de agua, interpretabilidad.
+
+% ==========================================================
+% ABSTRACT
+% ==========================================================
+
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+This study develops a predictive framework for alarm code
+131 in water meters using data science, applied statistics,
+mathematical modeling, and machine learning.
+
+The original dataset comprises 798,864 hourly observations
+from 98 water meters distributed across four geographical
+zones during 2025.
+
+Temporal aggregation produced 33,286 meter-day observations,
+including 2,571 observations associated with alarm code 131.
+The temporal analysis identified 63 observed alarm episodes
+and 63 new alarm onset transitions.
+
+A strong association was observed between alarm onset and
+prolonged periods of zero water consumption, particularly
+around 30 consecutive days of inactivity.
+
+A mathematical rule based on a 29-day inactivity threshold
+was compared against logistic regression, decision trees,
+random forests, and gradient boosting models.
+
+The selected model achieved an F1-score of 0.9600 on the
+validation set and 1.0000 on the retrospective test set,
+correctly predicting all 12 observed new alarms without
+false alerts.
+
+These findings support the relevance of mathematical
+parsimony and interpretability for this particular dataset.
+However, external validation and technical confirmation
+of the alarm definition remain necessary.
+
+An interactive Streamlit application was developed to
+support historical monitoring and preventive alert
+simulation.
+
+\textbf{Keywords:} machine learning, water consumption,
+rare events, time series, predictive alerts, interpretability.
+
+\clearpage
+
+\tableofcontents
+
+\clearpage
+
+% ==========================================================
+% INTRODUCCION
+% ==========================================================
+
+\section{Introduccion}
+
+La digitalizacion de los sistemas de medicion de agua
+permite almacenar grandes cantidades de informacion sobre
+el comportamiento temporal del consumo.
+
+El analisis de estos registros constituye una oportunidad
+para desarrollar mecanismos de monitoreo, identificacion
+de anomalias y generacion de advertencias preventivas.
+
+En este contexto, el presente proyecto estudia el codigo
+de alarma 131, registrado en un conjunto de datos de
+contadores de agua.
+
+La investigacion se concentra en comprender su comportamiento
+estadistico y determinar si es posible anticipar su aparicion
+mediante informacion historica de consumo.
+
+A diferencia de un enfoque exclusivamente computacional,
+se propone una metodologia que combina razonamiento
+matematico, analisis exploratorio y aprendizaje automatico.
+
+\subsection{Pregunta de investigacion}
+
+Es posible anticipar la aparicion de la alarma 131 durante
+el siguiente dia calendario mediante el historial de consumo
+de agua de un contador?
+
+\subsection{Hipotesis de investigacion}
+
+La aparicion de la alarma 131 se encuentra asociada a
+periodos prolongados de consumo nulo.
+
+Se plantea que una regla matematica basada en la duracion
+de la inactividad podria alcanzar un rendimiento comparable
+al de modelos de aprendizaje automatico mas complejos.
+
+El significado tecnico oficial del codigo no se encuentra
+confirmado en los datos disponibles.
+
+% ==========================================================
+% OBJETIVOS
+% ==========================================================
+
+\section{Objetivos}
+
+\subsection{Objetivo general}
+
+Desarrollar y evaluar un sistema predictivo interpretable
+para anticipar la aparicion de la alarma 131 mediante
+modelizacion matematica y aprendizaje automatico.
+
+\subsection{Objetivos especificos}
+
+\begin{enumerate}
+    \item Auditar la calidad y estructura del conjunto de datos.
+    \item Caracterizar el comportamiento temporal de la alarma.
+    \item Identificar relaciones entre consumo nulo e incidencia.
+    \item Construir caracteristicas historicas sin utilizar
+    informacion futura como entrada predictiva.
+    \item Comparar modelos matematicos y algoritmos de
+    aprendizaje automatico.
+    \item Evaluar el rendimiento mediante separacion cronologica.
+    \item Analizar la robustez, incertidumbre e interpretabilidad.
+    \item Implementar un laboratorio interactivo en Streamlit.
+\end{enumerate}
+
+% ==========================================================
+% FUNDAMENTOS MATEMATICOS
+% ==========================================================
+
+\section{Fundamentos matematicos}
+
+\subsection{Representacion del consumo}
+
+Sea $c_{i,t,h}$ el consumo observado del contador $i$,
+durante el dia $t$ y la hora $h$.
+
+El consumo diario se define como
+
+\begin{equation}
+C_{i,t}=\sum_{h=0}^{23}c_{i,t,h}.
+\end{equation}
+
+Esta cantidad se calcula cuando se dispone de las
+24 observaciones horarias validas.
+
+\subsection{Variable objetivo}
+
+Se define el estado diario de alarma mediante
+
+\begin{equation}
+A_{i,t}=
+\begin{cases}
+1, & \text{si se registra el codigo 131},\\
+0, & \text{en caso contrario}.
+\end{cases}
+\end{equation}
+
+El problema predictivo considera exclusivamente los dias
+en los cuales $A_{i,t}=0$.
+
+La variable objetivo es
+
+\begin{equation}
+Y_{i,t+1}=A_{i,t+1}.
+\end{equation}
+
+Por tanto, el objetivo consiste en anticipar una nueva
+transicion de alarma, no su persistencia.
+
+\subsection{Rachas consecutivas de consumo nulo}
+
+La duracion observada de la inactividad se representa por
+$R_{i,t}$.
+
+Para observaciones consecutivas y validas:
+
+\begin{equation}
+R_{i,t}=
+\begin{cases}
+R_{i,t-1}+1, & C_{i,t}=0,\\
+0, & C_{i,t}\neq 0.
+\end{cases}
+\end{equation}
+
+Los registros faltantes y las discontinuidades temporales
+interrumpen la racha observada. Se conserva adicionalmente
+un indicador sobre el conocimiento de su inicio.
+
+\subsection{Funcion de riesgo discreta}
+
+Se estudia la frecuencia condicional de aparicion:
+
+\begin{equation}
+h(k)=
+P(A_{i,t+1}=1\mid R_{i,t}=k,A_{i,t}=0).
+\end{equation}
+
+Su estimador empirico es
+
+\begin{equation}
+\widehat h(k)=\frac{a_k}{n_k},
+\end{equation}
+
+donde $a_k$ representa las nuevas alarmas y $n_k$
+las observaciones disponibles con duracion $k$.
+
+Esta estimacion describe el riesgo observado, sin constituir
+por si sola una probabilidad futura calibrada.
+
+% ==========================================================
+% DATASET
+% ==========================================================
+
+\section{Descripcion y auditoria del dataset}
+
+El archivo original se denomina
+\texttt{consumo\_agua\_horario.csv}.
+
+\begin{table}[H]
+\centering
+\caption{Variables originales del conjunto de datos}
+\begin{tabular}{ll}
+\toprule
+Variable & Descripcion\\
+\midrule
+\texttt{fecha\_hora} & Fecha y hora de observacion\\
+\texttt{contador} & Identificador del contador\\
+\texttt{zona} & Zona geografica\\
+\texttt{consumo\_hora} & Consumo horario registrado\\
+\texttt{codigo\_alarma\_dia} & Codigo diario de alarma\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Resultados de la auditoria}
+\begin{tabular}{lr}
+\toprule
+Indicador & Resultado\\
+\midrule
+Registros horarios & 798\,864\\
+Contadores & 98\\
+Zonas & 4\\
+Observaciones contador-dia & 33\,286\\
+Registros duplicados & 0\\
+Alarmas inconsistentes & 0\\
+Dias con consumo completo & 31\,342\\
+Dias sin consumo valido & 1\,944\\
+Dias con alarma 131 & 2\,571\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La alarma se registra diariamente y se repite en los
+24 registros horarios correspondientes.
+
+Por este motivo, se adopta el contador-dia como unidad
+estadistica principal, evitando interpretar las repeticiones
+horarias como eventos independientes.
+
+Los codigos vacios se interpretan como ausencia de un
+codigo 131 registrado, sin asumir que constituyen una
+confirmacion de funcionamiento normal.
+
+% ==========================================================
+% EDA
+% ==========================================================
+
+\section{Analisis exploratorio de datos}
+
+\subsection{Distribucion de alarmas}
+
+\begin{table}[H]
+\centering
+\caption{Distribucion diaria de codigos}
+\begin{tabular}{lrr}
+\toprule
+Codigo & Observaciones & Porcentaje\\
+\midrule
+Sin codigo & 30\,153 & 90.59\%\\
+131 & 2\,571 & 7.72\%\\
+130 & 475 & 1.43\%\\
+0 & 87 & 0.26\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Distribucion geografica}
+
+\begin{table}[H]
+\centering
+\caption{Incidencia de alarma 131 por zona}
+\begin{tabular}{lrrr}
+\toprule
+Zona & Dias observados & Alarmas & Incidencia\\
+\midrule
+Z1 & 684 & 0 & 0.00\%\\
+Z2 & 1\,340 & 177 & 13.21\%\\
+Z3 & 9\,875 & 425 & 4.30\%\\
+Z4 & 21\,387 & 1\,969 & 9.21\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La zona Z4 concentra el mayor numero absoluto de dias
+con alarma, mientras que Z2 presenta la incidencia
+relativa mas elevada.
+
+\figura{01_incidencia_mensual.png}
+{Incidencia mensual de la alarma 131.}
+{fig:mensual}
+
+La incidencia presenta variaciones a lo largo de 2025.
+Sin embargo, un solo periodo anual no permite establecer
+la existencia de estacionalidad recurrente.
+
+\figura{02_ranking_contadores.png}
+{Contadores con mayor incidencia observada.}
+{fig:ranking}
+
+\subsection{Relacion entre consumo nulo y alarma}
+
+Considerando exclusivamente los dias con consumo completo:
+
+\begin{table}[H]
+\centering
+\caption{Tabla de contingencia entre consumo y alarma}
+\begin{tabular}{lrr}
+\toprule
+Consumo diario & Alarma 131 & Sin codigo 131\\
+\midrule
+Nulo & 2\,449 & 4\,675\\
+Distinto de cero & 121 & 24\,097\\
+\midrule
+Total & 2\,570 & 28\,772\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Las probabilidades condicionales obtenidas son
+
+\begin{align}
+P(C=0\mid A=1)&=0.9529,\\
+P(A=1\mid C=0)&=0.3438.
+\end{align}
+
+Por consiguiente, el consumo nulo se encuentra fuertemente
+asociado a la alarma, aunque no es suficiente para
+identificarla de manera individual.
+
+\subsection{Episodios temporales}
+
+Se identificaron 63 episodios observados, de los cuales
+55 tienen limites temporales completos.
+
+\begin{table}[H]
+\centering
+\caption{Duracion observada de los episodios}
+\begin{tabular}{lr}
+\toprule
+Indicador & Dias\\
+\midrule
+Media & 40.81\\
+Mediana & 32\\
+Minimo & 3\\
+Maximo & 110\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\figura{03_duracion_episodios.png}
+{Distribucion de las duraciones observadas.}
+{fig:episodios}
+
+\subsection{Matriz de transicion}
+
+Las transiciones entre dias consecutivos permiten
+estimar la siguiente matriz:
+
+\begin{equation}
+\widehat P=
+\begin{pmatrix}
+0.9979 & 0.0021\\
+0.0215 & 0.9785
+\end{pmatrix}.
+\end{equation}
+
+La probabilidad empirica de persistencia de la alarma
+es del 97.85\%.
+
+Una prediccion basada exclusivamente en mantener el
+estado anterior alcanzaria aproximadamente un 99.64\%
+de exactitud, pero no anticiparia nuevas alarmas.
+
+Por ello, se restringe el problema predictivo a las
+transiciones del estado cero al estado uno.
+
+La matriz constituye una descripcion empirica de
+transiciones; no demuestra que el proceso sea una
+cadena de Markov homogenea de primer orden.
+
+% ==========================================================
+% INGENIERIA DE CARACTERISTICAS
+% ==========================================================
+
+\section{Ingenieria de caracteristicas}
+
+Se construyeron variables retrospectivas utilizando
+exclusivamente informacion disponible hasta el dia $t$.
+
+Para una ventana temporal de longitud $w$:
+
+\begin{equation}
+\mu_{i,t}^{(w)}
+=
+\frac{1}{n_w}
+\sum_{j\in V_w}C_{i,t-j},
+\end{equation}
+
+donde $V_w$ representa los indices con consumo valido
+y $n_w=|V_w|$.
+
+La desviacion estandar poblacional se define como
+
+\begin{equation}
+\sigma_{i,t}^{(w)}
+=
+\sqrt{
+\frac{1}{n_w}
+\sum_{j\in V_w}
+(C_{i,t-j}-\mu_{i,t}^{(w)})^2
+}.
+\end{equation}
+
+Se utilizaron ventanas retrospectivas de 3, 7, 14,
+21 y 30 dias.
+
+Se construyeron adicionalmente retardos, indicadores
+de datos faltantes, minimos, maximos y proporciones
+de dias con consumo cero.
+
+El dataset predictivo contiene 30\,625 observaciones,
+63 columnas totales y 63 eventos positivos.
+
+La prevalencia de nuevas alarmas es
+
+\begin{equation}
+\pi=\frac{63}{30625}=0.002057.
+\end{equation}
+
+Esto representa aproximadamente un evento positivo
+por cada 485 observaciones negativas.
+
+% ==========================================================
+% METODOLOGIA
+% ==========================================================
+
+\section{Metodologia experimental}
+
+\subsection{Separacion cronologica}
+
+Se adopto una division temporal para preservar el orden
+natural de las observaciones.
+
+\begin{table}[H]
+\centering
+\caption{Particiones del dataset predictivo}
+\begin{tabular}{lrrr}
+\toprule
+Particion & Observaciones & Positivos & Proporcion\\
+\midrule
+Entrenamiento & 19\,650 & 39 & 64.16\%\\
+Validacion & 5\,700 & 12 & 18.61\%\\
+Test & 5\,275 & 12 & 17.22\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El entrenamiento comprende enero-agosto, la validacion
+septiembre-octubre y el test noviembre-diciembre de 2025,
+segun la fecha de la variable objetivo.
+
+Se utilizaron ventanas expansivas dentro del entrenamiento
+para seleccionar los umbrales de clasificacion de los
+algoritmos de aprendizaje automatico.
+
+El modelo principal fue seleccionado antes de ejecutar
+la evaluacion final de test.
+
+\subsection{Metricas de evaluacion}
+
+Debido al elevado desbalance de clases, la exactitud
+no se utiliza como criterio principal de seleccion.
+
+\begin{align}
+\mathrm{Precision}&=\frac{TP}{TP+FP},\\
+\mathrm{Recall}&=\frac{TP}{TP+FN},\\
+F_1&=\frac{2TP}{2TP+FP+FN}.
+\end{align}
+
+Tambien se utiliza Average Precision para analizar la
+capacidad de ordenamiento de los puntajes predictivos.
+
+% ==========================================================
+% MODELOS
+% ==========================================================
+
+\section{Modelos matematicos y aprendizaje automatico}
+
+\subsection{Modelo determinista}
+
+El modelo principal se define como
+
+\begin{equation}
+\boxed{
+\widehat Y_{i,t+1}
+=
+\mathbb{1}_{\{R_{i,t}\geq29\}}
+}
+\end{equation}
+
+Cuando la racha observada alcanza 29 dias, se genera
+una advertencia para el dia siguiente.
+
+El umbral fue seleccionado mediante optimizacion del
+F1-Score en entrenamiento.
+
+\figura{05_riesgo_racha_exacta_train.png}
+{Frecuencia empirica de nuevas alarmas segun la duracion
+de la inactividad, calculada en entrenamiento.}
+{fig:riesgo}
+
+Con 29 dias de inactividad e inicio conocido de la racha,
+se observaron 26 nuevas alarmas entre 27 observaciones,
+equivalentes al 96.30\%.
+
+Este resultado respalda la hipotesis de un mecanismo
+temporal cercano a los 30 dias de inactividad.
+
+\subsection{Modelo probabilistico regularizado}
+
+Se utilizo adicionalmente el estimador suavizado
+
+\begin{equation}
+\widehat p_{\alpha}(k)
+=
+\frac{a_k+\alpha p_0}{n_k+\alpha},
+\end{equation}
+
+donde $p_0$ representa la prevalencia del entrenamiento
+y $\alpha=5$ es el parametro de suavizado.
+
+La estimacion distingue tambien si el inicio de la
+racha es conocido.
+
+\subsection{Regresion logistica}
+
+La regresion logistica modela el puntaje predictivo
+mediante la funcion sigmoide
+
+\begin{equation}
+p(x)=
+\frac{1}{1+\exp[-(\beta_0+\beta^\top x)]}.
+\end{equation}
+
+Se utiliza regularizacion L2 y ponderacion de clases.
+
+\subsection{Arboles de decision}
+
+El arbol de decision construye reglas mediante
+particiones sucesivas del espacio de caracteristicas.
+
+La impureza de Gini se expresa como
+
+\begin{equation}
+G=1-\sum_{j=1}^{K}p_j^2.
+\end{equation}
+
+\subsection{Random Forest}
+
+Random Forest combina multiples arboles mediante
+agregacion de predicciones \cite{breiman2001}.
+
+\begin{equation}
+\widehat p(x)=
+\frac{1}{B}\sum_{b=1}^{B}p_b(x).
+\end{equation}
+
+Se utilizaron 200 arboles con profundidad maxima de cinco.
+
+\subsection{Gradient Boosting}
+
+Gradient Boosting construye un modelo aditivo
+mediante la incorporacion secuencial de estimadores
+\cite{friedman2001}.
+
+\begin{equation}
+F_m(x)=F_{m-1}(x)+\eta h_m(x).
+\end{equation}
+
+Los modelos se entrenaron con complejidad restringida,
+ponderacion de clases y semilla aleatoria 42.
+
+\subsection{Configuracion experimental}
+
+\begin{table}[H]
+\centering
+\caption{Hiperparametros principales}
+\begin{tabular}{ll}
+\toprule
+Algoritmo & Configuracion\\
+\midrule
+Regresion logistica & $C=0.1$, regularizacion L2\\
+Decision Tree & Profundidad 3, hoja minima 10\\
+Random Forest & 200 arboles, profundidad 5\\
+Gradient Boosting & 60 arboles, tasa 0.05\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los datos faltantes se trataron mediante imputacion
+por mediana ajustada exclusivamente con los datos
+de entrenamiento correspondientes.
+
+% ==========================================================
+% RESULTADOS
+% ==========================================================
+
+\section{Resultados experimentales}
+
+\subsection{Comparacion de modelos}
+
+\begin{table}[H]
+\centering
+\caption{Comparacion mediante F1-Score}
+\begin{tabular}{lrr}
+\toprule
+Modelo & Validacion & Test\\
+\midrule
+Umbral de 29 dias & \textbf{0.9600} & \textbf{1.0000}\\
+Decision Tree (3) & 0.9600 & 1.0000\\
+Random Forest (3) & 0.9600 & 1.0000\\
+Random Forest (51) & 0.8462 & 0.6923\\
+Gradient Boosting (51) & 0.7059 & 0.6667\\
+Regresion logistica (51) & 0.6857 & 0.7742\\
+Gradient Boosting (3) & 0.6486 & 0.6667\\
+Decision Tree (51) & 0.6486 & 0.6667\\
+Regresion logistica (3) & 0.4898 & 0.5000\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\figura{06_ml_comparacion.png}
+{Comparacion de modelos sobre validacion temporal.}
+{fig:comparacion}
+
+La regla matematica fue seleccionada por su rendimiento
+en validacion y su menor complejidad.
+
+Aunque algunos algoritmos complejos obtuvieron resultados
+equivalentes, ninguno supero el F1 del modelo principal
+en validacion.
+
+\subsection{Evaluacion final}
+
+\begin{table}[H]
+\centering
+\caption{Rendimiento del modelo principal}
+\begin{tabular}{lrrr}
+\toprule
+Metrica & Train & Validation & Test\\
+\midrule
+Precision & 0.8824 & 0.9231 & 1.0000\\
+Recall & 0.7692 & 1.0000 & 1.0000\\
+F1-Score & 0.8219 & 0.9600 & 1.0000\\
+Verdaderos positivos & 30 & 12 & 12\\
+Falsos positivos & 4 & 1 & 0\\
+Falsos negativos & 9 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En el conjunto de test se clasificaron correctamente
+5\,275 observaciones, incluyendo las 12 nuevas alarmas.
+
+\begin{equation}
+M=
+\begin{pmatrix}
+5263 & 0\\
+0 & 12
+\end{pmatrix}.
+\end{equation}
+
+\figura{08_matriz_confusion_test.png}
+{Matriz de confusion del modelo principal en test.}
+{fig:confusion}
+
+\figura{09_validacion_vs_test.png}
+{Comparacion del rendimiento entre validacion y test.}
+{fig:generalizacion}
+
+El resultado perfecto corresponde al periodo retrospectivo
+evaluado y no constituye una garantia de rendimiento futuro.
+
+% ==========================================================
+% ABLACION
+% ==========================================================
+
+\section{Estudio de ablacion}
+
+Se compararon dos conjuntos de caracteristicas:
+
+\begin{itemize}
+    \item Conjunto A: tres variables relacionadas con
+    la racha de inactividad y disponibilidad del consumo.
+    \item Conjunto B: 51 variables que incorporan
+    retardos y estadisticos historicos.
+\end{itemize}
+
+El efecto del incremento de variables se cuantifica mediante
+
+\begin{equation}
+\Delta F_1=F_1(B)-F_1(A).
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{Resultados de ablacion en validacion}
+\begin{tabular}{lrrr}
+\toprule
+Modelo & A & B & $\Delta F_1$\\
+\midrule
+Regresion logistica & 0.4898 & 0.6857 & +0.1959\\
+Decision Tree & 0.9600 & 0.6486 & -0.3114\\
+Random Forest & 0.9600 & 0.8462 & -0.1138\\
+Gradient Boosting & 0.6486 & 0.7059 & +0.0572\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\figura{07_ml_ablacion.png}
+{Comparacion de conjuntos de caracteristicas.}
+{fig:ablacion}
+
+La incorporacion de informacion adicional no produjo una
+mejora uniforme del rendimiento.
+
+Este comportamiento es compatible con la presencia de
+redundancia y riesgo de sobreajuste, aunque no demuestra
+que las caracteristicas adicionales sean irrelevantes.
+
+% ==========================================================
+% ROBUSTEZ
+% ==========================================================
+
+\section{Robustez e incertidumbre estadistica}
+
+\subsection{Sensibilidad del umbral}
+
+\figura{10_sensibilidad_umbral.png}
+{Sensibilidad del rendimiento ante cambios del umbral,
+calculada exclusivamente en entrenamiento.}
+{fig:sensibilidad}
+
+El F1 alcanza su maximo observado en el umbral de
+29 dias. Un incremento a 30 dias reduce el Recall
+del 76.92\% al 10.26\%.
+
+Este comportamiento evidencia una elevada sensibilidad
+local respecto a la duracion de la inactividad.
+
+\subsection{Bootstrap agrupado por contador}
+
+Se realizaron 5\,000 replicaciones por particion,
+remuestreando contadores completos.
+
+Si existen $M$ contadores, cada muestra se representa por
+
+\begin{equation}
+\mathcal D^{*(b)}
+=
+\biguplus_{j=1}^{M}
+\mathcal D_{I_j^{(b)}},
+\end{equation}
+
+donde los indices se seleccionan con reemplazo.
+
+\begin{equation}
+I_j^{(b)}\sim U\{1,\ldots,M\}.
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{Intervalos percentiles de Bootstrap para F1}
+\begin{tabular}{lcc}
+\toprule
+Particion & F1 observado & IC95\%\\
+\midrule
+Train & 0.8219 & [0.7123, 0.9032]\\
+Validation & 0.9600 & [0.8696, 1.0000]\\
+Test & 1.0000 & [1.0000, 1.0000]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\figura{11_bootstrap_contadores.png}
+{Incertidumbre estimada mediante remuestreo de contadores.}
+{fig:bootstrap}
+
+El intervalo degenerado obtenido en test es consecuencia
+de la ausencia de errores observados en la muestra.
+
+Por tanto, no debe interpretarse como ausencia de
+incertidumbre futura.
+
+\subsection{Intervalo de Wilson}
+
+Para una proporcion observada $\widehat p$, el intervalo
+de Wilson se expresa como \cite{wilson1927}
+
+\begin{equation}
+\frac{
+\widehat p+\frac{z^2}{2n}
+\pm z\sqrt{
+\frac{\widehat p(1-\widehat p)}{n}
++\frac{z^2}{4n^2}
+}
+}{
+1+\frac{z^2}{n}
+}.
+\end{equation}
+
+Con 12 aciertos entre 12 eventos, el intervalo descriptivo
+al 95\% para Precision y Recall es
+
+\begin{equation}
+IC_{95\%}=[0.757506,1].
+\end{equation}
+
+Este intervalo binomial no corrige la dependencia
+entre observaciones de un mismo contador.
+
+\subsection{Diagnostico de errores historicos}
+
+En entrenamiento se identificaron nueve falsos negativos:
+
+\begin{table}[H]
+\centering
+\caption{Caracterizacion descriptiva de falsos negativos}
+\begin{tabular}{lr}
+\toprule
+Categoria & Casos\\
+\midrule
+Inicio de racha desconocido & 4\\
+Racha cercana al umbral & 3\\
+Racha conocida considerablemente inferior & 2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Estos resultados permiten identificar escenarios
+que requieren mayor investigacion tecnica.
+
+\subsection{Cobertura del modelo}
+
+\figura{12_cobertura_modelo.png}
+{Disponibilidad de la racha observada por particion.}
+{fig:cobertura}
+
+La cobertura fue del 90.13\% en entrenamiento,
+100\% en validacion y 99.94\% en test.
+
+Los casos sin informacion suficiente requieren un
+tratamiento operativo diferenciado.
+
+% ==========================================================
+% APLICACION
+% ==========================================================
+
+\section{Aplicacion interactiva}
+
+Se desarrollo una aplicacion denominada
+\textit{Water Alarm 131 Intelligence Lab}, utilizando
+Python y Streamlit.
+
+La aplicacion contiene seis modulos:
+
+\begin{enumerate}
+    \item Resumen ejecutivo.
+    \item Exploracion de datos.
+    \item Comparacion de modelos.
+    \item Monitor historico de contadores.
+    \item Laboratorio matematico.
+    \item Robustez e incertidumbre.
+\end{enumerate}
+
+El monitor reconstruye las rachas historicas de consumo
+utilizando exclusivamente informacion disponible hasta
+la fecha seleccionada.
+
+La consistencia de las caracteristicas fue verificada
+sobre las 30\,625 observaciones del dataset predictivo.
+
+\subsection{Politica operativa}
+
+\begin{table}[H]
+\centering
+\caption{Estados operativos propuestos}
+\small
+\begin{tabular}{
+p{0.37\textwidth}
+p{0.53\textwidth}
+}
+\toprule
+Estado & Condicion\\
+\midrule
+Alarma activa & Codigo 131 registrado actualmente\\
+Alerta preventiva & Racha observada de 29 dias o mas\\
+Vigilancia & Entre 25 y 28 dias con inicio conocido\\
+Sin alerta 131 & Menos de 25 dias con inicio conocido\\
+Historial incierto & Inicio desconocido y racha inferior a 29\\
+Datos insuficientes & Consumo actual no disponible\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El estado de vigilancia a partir de 25 dias constituye
+una propuesta operativa, no un umbral validado de prediccion.
+
+La aplicacion funciona como prototipo retrospectivo y
+no dispone de conexion en tiempo real con los contadores.
+
+% ==========================================================
+% DISCUSION
+% ==========================================================
+
+\section{Discusion cientifica}
+
+El principal hallazgo del estudio es la fuerte asociacion
+entre la aparicion de la alarma 131 y la duracion de
+periodos consecutivos de consumo nulo.
+
+La transicion observada en la funcion de riesgo alrededor
+de los 29 dias sugiere la posible existencia de un
+mecanismo interno de deteccion de inactividad.
+
+Esta hipotesis es compatible con la evidencia disponible,
+pero requiere confirmacion mediante documentacion tecnica
+del fabricante.
+
+Desde la perspectiva del aprendizaje automatico, el estudio
+demuestra que una regla matematica sencilla puede obtener
+un rendimiento comparable al de algoritmos mas complejos.
+
+El resultado favorece el principio de parsimonia para
+este problema, dado que el modelo principal requiere una
+sola variable, posee interpretabilidad directa y presenta
+un costo computacional reducido.
+
+Sin embargo, el numero limitado de eventos positivos
+restringe la capacidad para establecer conclusiones
+universales sobre la superioridad de un algoritmo.
+
+% ==========================================================
+% LIMITACIONES
+% ==========================================================
+
+\section{Limitaciones}
+
+\begin{enumerate}
+    \item El estudio comprende un solo periodo anual.
+    \item Se dispone de 63 nuevas alarmas en total.
+    \item El test contiene solamente 12 eventos positivos.
+    \item No se dispone de la definicion tecnica oficial
+    del codigo de alarma 131.
+    \item El analisis exploratorio inicial considero todo
+    el periodo de 2025.
+    \item La evaluacion final es retrospectiva y no
+    constituye validacion externa independiente.
+    \item Las observaciones presentan dependencia temporal
+    y agrupacion por contador.
+    \item Los periodos sin datos pueden limitar el
+    conocimiento de la duracion real de la inactividad.
+    \item La prediccion corresponde al siguiente dia
+    calendario y no garantiza 24 horas exactas de anticipacion.
+    \item No se ha validado el rendimiento sobre contadores
+    completamente nuevos.
+\end{enumerate}
+
+% ==========================================================
+% CONCLUSIONES
+% ==========================================================
+
+\section{Conclusiones}
+
+El proyecto permitio desarrollar un sistema predictivo
+interpretable para estudiar y anticipar la aparicion de
+la alarma 131 en contadores de agua.
+
+La consolidacion de 798\,864 registros horarios produjo
+33\,286 observaciones contador-dia y permitio identificar
+63 nuevas transiciones de alarma.
+
+La duracion consecutiva del consumo nulo constituye una
+caracteristica predictiva especialmente relevante.
+
+El modelo determinista basado en 29 dias de inactividad
+alcanzo un F1-Score de 0.9600 en validacion y 1.0000 en
+el conjunto de prueba retrospectivo.
+
+La comparacion experimental evidencio que el aumento de
+complejidad computacional y del numero de caracteristicas
+no garantiza una mejora del rendimiento predictivo.
+
+El modelo principal presenta ventajas de interpretabilidad,
+simplicidad y facilidad de implementacion.
+
+Finalmente, la aplicacion desarrollada en Streamlit
+integra los resultados cientificos dentro de una herramienta
+interactiva para monitoreo historico y simulacion preventiva.
+
+% ==========================================================
+% TRABAJO FUTURO
+% ==========================================================
+
+\section{Trabajo futuro}
+
+Se propone ampliar la investigacion mediante la incorporacion
+de nuevos periodos temporales, validacion sobre contadores
+no observados durante el entrenamiento y confirmacion
+tecnica del significado de la alarma.
+
+Adicionalmente, se recomienda estudiar modelos de
+supervivencia discreta, tratamiento formal de la censura
+temporal y estrategias de monitoreo prospectivo.
+
+Una futura implementacion operativa deberia conectarse
+a fuentes de datos actualizadas y establecer protocolos
+de revision ante advertencias preventivas y datos faltantes.
+
+% ==========================================================
+% REPRODUCIBILIDAD
+% ==========================================================
+
+\section{Reproducibilidad computacional}
+
+El proyecto fue desarrollado mediante Python y PowerShell,
+utilizando Visual Studio Code.
+
+Los experimentos se encuentran organizados en ocho scripts:
+
+\begin{enumerate}
+    \item \texttt{01\_auditoria.py}
+    \item \texttt{02\_consolidacion\_diaria.py}
+    \item \texttt{03\_eda.py}
+    \item \texttt{04\_feature\_engineering.py}
+    \item \texttt{05\_baseline\_models.py}
+    \item \texttt{06\_machine\_learning.py}
+    \item \texttt{07\_final\_evaluation.py}
+    \item \texttt{08\_robustez.py}
+\end{enumerate}
+
+La aplicacion interactiva se encuentra en
+\texttt{app.py}.
+
+Las tablas, figuras, configuraciones de modelos y reportes
+se almacenan en directorios independientes.
+
+La evaluacion final conserva los parametros seleccionados,
+sin reentrenamiento ni reajuste posterior del umbral.
+
+% ==========================================================
+% REFERENCIAS
+% ==========================================================
+
+\begin{thebibliography}{9}
+
+\bibitem{breiman2001}
+Breiman, L. (2001).
+Random Forests.
+\textit{Machine Learning}, 45, 5--32.
+
+\bibitem{friedman2001}
+Friedman, J. H. (2001).
+Greedy Function Approximation: A Gradient Boosting Machine.
+\textit{The Annals of Statistics}, 29(5), 1189--1232.
+
+\bibitem{wilson1927}
+Wilson, E. B. (1927).
+Probable Inference, the Law of Succession, and Statistical
+Inference.
+\textit{Journal of the American Statistical Association},
+22(158), 209--212.
+
+\bibitem{hastie2009}
+Hastie, T., Tibshirani, R., y Friedman, J. (2009).
+\textit{The Elements of Statistical Learning}.
+Second Edition. Springer.
+
+\end{thebibliography}
+
+\end{document}
+
